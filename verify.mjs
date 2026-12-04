@@ -194,6 +194,21 @@ try {
   }
   const matrix = page.locator('#aspect-table');
   assert.equal(await matrix.locator('thead, tbody th').count(), 0);
+  assert(await matrix.locator('table').evaluate(table => {
+    const style = getComputedStyle(table);
+    if (style.borderCollapse !== 'separate' || style.borderSpacing !== '0px') return false;
+    const rows = [...table.tBodies[0].rows];
+    return rows.every((row, rowIndex) => [...row.cells].every((cell, index) => {
+      const border = getComputedStyle(cell);
+      if (cell.classList.contains('diagonal')) {
+        return [border.borderTopWidth, border.borderRightWidth, border.borderBottomWidth, border.borderLeftWidth]
+          .every(width => width === '0px');
+      }
+      return border.borderTopWidth === '1px' && border.borderLeftWidth === '1px' &&
+        border.borderRightWidth === (index === row.cells.length - 2 ? '1px' : '0px') &&
+        border.borderBottomWidth === (rowIndex === rows.length - 1 ? '1px' : '0px');
+    }));
+  }));
   await page.setViewportSize({ width: 320, height: 640 });
   const matrixSide = page.locator('.matrix-side');
   const rightPinned = matrixSide.locator('.matrix-pinned-right button:not([data-offscreen])');
