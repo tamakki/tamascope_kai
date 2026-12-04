@@ -205,7 +205,8 @@ try {
           .every(width => width === '0px');
       }
       return border.borderTopWidth === '1px' && border.borderLeftWidth === '1px' &&
-        border.borderRightWidth === (index === row.cells.length - 2 ? '1px' : '0px') &&
+        border.borderRightWidth === '0px' &&
+        (border.boxShadow !== 'none') === (index === row.cells.length - 2) &&
         border.borderBottomWidth === (rowIndex === rows.length - 1 ? '1px' : '0px');
     }));
   }));
