@@ -1,0 +1,21 @@
+{
+  "name": "tamascope-offline-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --base=./",
+    "dev": "vite",
+    "verify": "node verify.mjs",
+    "verify:ephemeris": "node tools/run-ephemeris.mjs",
+    "prepare:ephemeris": "node tools/fetch-ephemeris.mjs",
+    "build:wasm": "node tools/run-ephemeris.mjs browser",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "prepare:asteroids": "node tools/fetch-asteroids.mjs",
+    "prepare:coverage": "node tools/fetch-coverage.mjs"
+  },
+  "dependencies": {
+    "@kuntay/swisseph-asteroids": "0.2.2",
+    "playwright-core": "1.65.2",
+    "vite": "6.4.6"
+  }
+}

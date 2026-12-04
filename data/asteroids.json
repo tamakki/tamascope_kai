@@ -1,0 +1,535 @@
+[
+  {
+    "id": "Ceres",
+    "name": "セレス",
+    "number": 1,
+    "original": "Ceres",
+    "tags": [
+      "big4"
+    ]
+  },
+  {
+    "id": "Pallas",
+    "name": "パラス",
+    "number": 2,
+    "original": "Pallas",
+    "tags": [
+      "big4"
+    ]
+  },
+  {
+    "id": "Juno",
+    "name": "ジュノー",
+    "number": 3,
+    "original": "Juno",
+    "tags": [
+      "big4"
+    ]
+  },
+  {
+    "id": "Vesta",
+    "name": "ヴェスタ",
+    "number": 4,
+    "original": "Vesta",
+    "tags": [
+      "big4"
+    ]
+  },
+  {
+    "id": "Astraea",
+    "name": "アストラエア",
+    "number": 5,
+    "original": "Astraea",
+    "tags": [
+      "greek"
+    ]
+  },
+  {
+    "id": "Hygiea",
+    "name": "ヒギエア",
+    "number": 10,
+    "original": "Hygiea",
+    "tags": [
+      "greek"
+    ]
+  },
+  {
+    "id": "Psyche",
+    "name": "プシケ",
+    "number": 16,
+    "original": "Psyche",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Melpomene",
+    "name": "メルポメネ",
+    "number": 18,
+    "original": "Melpomene",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Kalliope",
+    "name": "カリオペ",
+    "number": 22,
+    "original": "Kalliope",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Thalia",
+    "name": "タリア",
+    "number": 23,
+    "original": "Thalia",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Euterpe",
+    "name": "エウテルペ",
+    "number": 27,
+    "original": "Euterpe",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Urania",
+    "name": "ウラニア",
+    "number": 30,
+    "original": "Urania",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Polyhymnia",
+    "name": "ポリヒムニア",
+    "number": 33,
+    "original": "Polyhymnia",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Daphne",
+    "name": "ダフネ",
+    "number": 41,
+    "original": "Daphne",
+    "tags": [
+      "greek"
+    ]
+  },
+  {
+    "id": "Isis",
+    "name": "イシス",
+    "number": 42,
+    "original": "Isis",
+    "tags": [
+      "minor7"
+    ]
+  },
+  {
+    "id": "Alexandra",
+    "name": "アレクサンドラ",
+    "number": 54,
+    "original": "Alexandra",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Pandra",
+    "name": "パンドラ",
+    "number": 55,
+    "original": "Pandora",
+    "tags": [
+      "greek"
+    ]
+  },
+  {
+    "id": "Erato",
+    "name": "エラト",
+    "number": 62,
+    "original": "Erato",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Sappho",
+    "name": "サッフォー",
+    "number": 80,
+    "original": "Sappho",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Terpsichore",
+    "name": "テルプシコレ",
+    "number": 81,
+    "original": "Terpsichore",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Klio",
+    "name": "クリオ",
+    "number": 84,
+    "original": "Klio",
+    "tags": [
+      "musa"
+    ]
+  },
+  {
+    "id": "Klotho",
+    "name": "クロト",
+    "number": 97,
+    "original": "Klotho",
+    "tags": [
+      "moira"
+    ]
+  },
+  {
+    "id": "Hekate",
+    "name": "ヘカテ",
+    "number": 100,
+    "original": "Hekate",
+    "tags": [
+      "greek"
+    ]
+  },
+  {
+    "id": "Lachesis",
+    "name": "ラケシス",
+    "number": 120,
+    "original": "Lachesis",
+    "tags": [
+      "moira"
+    ]
+  },
+  {
+    "id": "Atropos",
+    "name": "アトロポス",
+    "number": 273,
+    "original": "Atropos",
+    "tags": [
+      "moira"
+    ]
+  },
+  {
+    "id": "Eros",
+    "name": "エロス",
+    "number": 433,
+    "original": "Eros",
+    "tags": [
+      "greek"
+    ]
+  },
+  {
+    "id": "Moira",
+    "name": "モイラ",
+    "number": 638,
+    "original": "Moira",
+    "tags": [
+      "moira"
+    ]
+  },
+  {
+    "id": "Lilith",
+    "name": "リリス(小惑星)",
+    "number": 1181,
+    "original": "Lilith",
+    "tags": [
+      "minor7"
+    ]
+  },
+  {
+    "id": "Icarus",
+    "name": "イカルス",
+    "number": 1566,
+    "original": "Icarus",
+    "tags": [
+      "greek"
+    ]
+  },
+  {
+    "id": "Osiris",
+    "name": "オシリス",
+    "number": 1923,
+    "original": "Osiris",
+    "tags": [
+      "minor7"
+    ]
+  },
+  {
+    "id": "Chiron",
+    "name": "キロン",
+    "number": 2060,
+    "original": "Chiron",
+    "tags": [
+      "centaur",
+      "minor7"
+    ]
+  },
+  {
+    "id": "Bacchus",
+    "name": "バッカス",
+    "number": 2063,
+    "original": "Bacchus",
+    "tags": [
+      "roman"
+    ]
+  },
+  {
+    "id": "Tantalus",
+    "name": "タンタロス",
+    "number": 2102,
+    "original": "Tantalus",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Merlin",
+    "name": "マーリン",
+    "number": 2598,
+    "original": "Merlin",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Karma",
+    "name": "カルマ",
+    "number": 3811,
+    "original": "Karma",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Tezuka",
+    "name": "手塚治虫",
+    "number": 3998,
+    "original": "Tezuka",
+    "tags": [
+      "person"
+    ]
+  },
+  {
+    "id": "Mithra",
+    "name": "ミスラ",
+    "number": 4486,
+    "original": "Mithra",
+    "tags": [
+      "minor7"
+    ]
+  },
+  {
+    "id": "Pholus",
+    "name": "フォルス",
+    "number": 5145,
+    "original": "Pholus",
+    "tags": [
+      "centaur",
+      "minor7"
+    ]
+  },
+  {
+    "id": "Damocles",
+    "name": "ダモクレス",
+    "number": 5335,
+    "original": "Damocles",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Takoyaki",
+    "name": "たこやき",
+    "number": 6562,
+    "original": "Takoyaki",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Nessus",
+    "name": "ネッスス",
+    "number": 7066,
+    "original": "Nessus",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Asbolus",
+    "name": "アスボルス",
+    "number": 8405,
+    "original": "Asbolus",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "MiyazakiHayao",
+    "name": "宮崎駿",
+    "number": 8883,
+    "original": "Miyazakihayao",
+    "tags": [
+      "person"
+    ]
+  },
+  {
+    "id": "HideakiAnno",
+    "name": "庵野秀明",
+    "number": 9081,
+    "original": "Hideakianno",
+    "tags": [
+      "person"
+    ]
+  },
+  {
+    "id": "Chariklo",
+    "name": "カリクロー",
+    "number": 10199,
+    "original": "Chariklo",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Hylonome",
+    "name": "ヒュロノメ",
+    "number": 10370,
+    "original": "Hylonome",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Varuna",
+    "name": "ヴァルナ",
+    "number": 20000,
+    "original": "Varuna",
+    "tags": [
+      "minor7"
+    ]
+  },
+  {
+    "id": "Ixion",
+    "name": "イクシオン",
+    "number": 28978,
+    "original": "Ixion",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Elatus",
+    "name": "エラタス",
+    "number": 31824,
+    "original": "Elatus",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Yanase",
+    "name": "やなせたかし",
+    "number": 46643,
+    "original": "Yanase",
+    "tags": [
+      "person"
+    ]
+  },
+  {
+    "id": "Anpanman",
+    "name": "アンパンマン",
+    "number": 46737,
+    "original": "Anpanman",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Quaoar",
+    "name": "クアオアー",
+    "number": 50000,
+    "original": "Quaoar",
+    "tags": [
+      "other"
+    ]
+  },
+  {
+    "id": "Okyrhoe",
+    "name": "オキロエ",
+    "number": 52872,
+    "original": "Okyrhoe",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Cyllarus",
+    "name": "キルラルス",
+    "number": 52975,
+    "original": "Cyllarus",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "KinokoNasu",
+    "name": "奈須きのこ",
+    "number": 54563,
+    "original": "Kinokonasu",
+    "tags": [
+      "person"
+    ]
+  },
+  {
+    "id": "Bienor",
+    "name": "ビエノール",
+    "number": 54598,
+    "original": "Bienor",
+    "tags": [
+      "centaur"
+    ]
+  },
+  {
+    "id": "Sedna",
+    "name": "セドナ",
+    "number": 90377,
+    "original": "Sedna",
+    "tags": [
+      "roman"
+    ]
+  },
+  {
+    "id": "Orcus",
+    "name": "オルカス",
+    "number": 90482,
+    "original": "Orcus",
+    "tags": [
+      "roman"
+    ]
+  },
+  {
+    "id": "Eris",
+    "name": "エリス",
+    "number": 136199,
+    "original": "Eris",
+    "tags": [
+      "greek"
+    ]
+  }
+]

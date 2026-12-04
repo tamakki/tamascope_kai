@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2a">
+  <link rel="manifest" href="./app.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Tamascope | ホロスコープ</title>
+  <script>if (location.protocol === 'file:') document.documentElement.dataset.localFile = '';</script>
+  <style>
+    #local-file-notice { display: none; }
+    [data-local-file] .masthead, [data-local-file] main, [data-local-file] #busy-overlay { display: none; }
+    [data-local-file] #local-file-notice {
+      display: block; max-width: 36rem; margin: 3rem auto; padding: 0 1rem;
+      font: 1rem/1.7 system-ui, sans-serif; color: #1c2739;
+    }
+    #busy-overlay:not([hidden]) {
+      position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+      padding: 20px; background: rgb(17 27 42 / 48%); overscroll-behavior: contain;
+      font: 1rem/1.5 system-ui, sans-serif; color: var(--ink, #1c2739);
+    }
+    #busy-overlay section {
+      display: grid; justify-items: center; gap: 12px; width: min(100%, 340px);
+      box-sizing: border-box; padding: 24px; border-radius: 16px;
+      text-align: center; background: var(--surface, #fff); box-shadow: 0 12px 36px #111b2a36;
+    }
+    #busy-label { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+    #busy-spinner {
+      width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--edge, #d9dfeb);
+      border-top-color: var(--accent, #2c427b); animation: busy-spin .85s linear infinite;
+    }
+    #busy-retry { padding: 9px 14px; font: inherit; border: 0; border-radius: 8px; background: #2c427b; color: #fff; cursor: pointer; }
+    @keyframes busy-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #busy-spinner { animation: none; } }
+  </style>
+</head>
+<body>
+  <div id="busy-overlay">
+    <section aria-labelledby="busy-label">
+      <div id="busy-spinner" aria-hidden="true"></div>
+      <p id="busy-label" role="status">アプリを読み込み中</p>
+      <button id="busy-retry" type="button" hidden>再読み込み</button>
+    </section>
+  </div>
+  <section id="local-file-notice">
+    <h1>ブラウザーでTamascopeを開く</h1>
+    <p>アプリを表示するには、ローカルサーバーまたは公開サイトのURLを開いてください。</p>
+    <p><a href="http://127.0.0.1:4173/">ローカルプレビューを開く</a></p>
+    <p>サーバーが止まっている場合は、プロジェクトのフォルダで <code>npm run preview</code> を実行してください。</p>
+  </section>
+  <header class="masthead">
+    <div class="shell brand"><img src="./icon.svg" alt="" width="32" height="32"> Tamascope</div>
+  </header>
+  <main class="shell" inert>
+    <h1>ホロスコープ</h1>
+    <div class="workspace">
+      <form id="inputs" class="panel" autocomplete="off" novalidate>
+        <details class="region" open>
+          <summary>日時・地点・ハウス方式</summary>
+        <div class="input-fields">
+        <fieldset>
+          <legend>日時</legend>
+          <div class="fields calendar">
+            <label>年<input name="year" inputmode="numeric" maxlength="4" placeholder="2000" autocomplete="off" required></label>
+            <label>月<input name="month" inputmode="numeric" maxlength="2" placeholder="1" autocomplete="off" required></label>
+            <label>日<input name="day" inputmode="numeric" maxlength="2" placeholder="1" autocomplete="off" required></label>
+          </div>
+          <div class="fields time">
+            <label>時<input name="hour" inputmode="numeric" maxlength="2" placeholder="21" autocomplete="off" required></label>
+            <label>分<input name="minute" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off" required></label>
+            <label>UTC時差<select name="offset" id="offset"></select></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>地点</legend>
+          <label class="prefecture-field">都道府県<select name="prefecture" id="prefecture" autocomplete="off">
+            <option value="">指定なし（座標を手入力）</option>
+          </select></label>
+          <div class="fields coordinates">
+            <label>緯度（度）<input name="latitudeDegrees" inputmode="text" placeholder="35" autocomplete="off" required></label>
+            <label>緯度（分）<input name="latitudeMinutes" inputmode="numeric" placeholder="41" autocomplete="off" required></label>
+            <label>経度（度）<input name="longitudeDegrees" inputmode="text" placeholder="139" autocomplete="off" required></label>
+            <label>経度（分）<input name="longitudeMinutes" inputmode="numeric" placeholder="42" autocomplete="off" required></label>
+          </div>
+          <p class="hint">南緯と西経は度に負号を付けて入力します。</p>
+        </fieldset>
+        <label class="house-field">ハウス方式<select name="house" id="house"></select></label>
+        <button class="primary" id="calculate" type="submit" disabled>描画</button>
+        </div>
+        </details>
+        <p id="error" class="error" role="alert" hidden></p>
+      </form>
+      <div class="panel results">
+        <details class="region chart-settings" open>
+          <summary>チャート設定</summary>
+          <div class="result-actions"><span id="status" role="status"></span><button id="body-settings" type="button" disabled>天体設定</button><button id="preferences-button" type="button" disabled>設定</button><button id="save-image" type="button" hidden>PNGを保存</button></div>
+        <p id="offline-status" class="hint" role="status" hidden></p>
+        <div class="toolbar">
+          <fieldset class="inline">
+            <legend>アスペクト線</legend>
+            <label><input type="checkbox" name="hard" checked> ハード</label>
+            <label><input type="checkbox" name="soft" checked> ソフト</label>
+            <label><input type="checkbox" name="tight" checked> タイト</label>
+            <label><input type="checkbox" name="loose" checked> ルーズ</label>
+          </fieldset>
+          <div class="tap-options">
+            <label>タップ時のデータ<select id="tap-data"><option value="none">表示なし</option><option value="name" selected>天体名</option><option value="detail">詳細表示</option></select></label>
+            <label class="toggle"><input type="checkbox" id="highlight" checked> アスペクト表示</label>
+          </div>
+        </div>
+        <p id="chart-context" class="chart-context" hidden></p>
+        <div class="chart-controls" id="chart-controls" hidden>
+          <label>シンボルの倍率 <output id="symbol-zoom-value" for="symbol-zoom">100%</output>
+            <input id="symbol-zoom" type="range" min="60" max="150" step="5" value="100">
+          </label>
+          <button id="expand-chart" type="button" aria-pressed="false">チャートを拡大</button>
+        </div>
+        </details>
+        <details class="region chart-display" open>
+          <summary>チャート</summary>
+          <div class="wheel-wrap" id="wheel-wrap">
+            <svg id="chart" class="wheel" viewBox="0 0 560 560" role="group" aria-label="円形ホロスコープ"></svg>
+          </div>
+        </details>
+        <p id="chart-overflow" class="hint" hidden></p>
+        <div id="selection" class="selection" aria-live="polite" hidden></div>
+        <p id="export-message" class="hint" role="status" hidden></p>
+        <pre id="result" hidden></pre>
+      </div>
+      <div id="result-tables" class="result-tables" hidden>
+        <details class="panel region" open><summary>天体位置</summary><div id="positions"></div></details>
+        <details class="panel region" open><summary>軸・ハウスカスプの位置</summary><div id="house-positions"></div></details>
+        <details class="panel region" open><summary>アスペクト表</summary><div class="matrix-frame"><div id="aspect-table" class="matrix-scroll" tabindex="0" aria-label="アスペクト表のスクロール領域"></div><div class="matrix-side"></div></div></details>
+        <details class="panel region" id="patterns-section" open><summary>複合アスペクト</summary><div id="patterns"></div></details>
+        <details class="panel region" open><summary>天体区分</summary><div id="groups" class="groups"></div></details>
+      </div>
+    </div>
+    <dialog id="aspect-dialog" aria-labelledby="aspect-dialog-title">
+      <h2 id="aspect-dialog-title">アスペクトの詳細</h2>
+      <div class="aspect-dialog-content"></div>
+      <form method="dialog"><button type="submit">閉じる</button></form>
+    </dialog>
+    <dialog id="body-dialog" aria-labelledby="body-dialog-title">
+      <h2 id="body-dialog-title">天体設定</h2>
+      <div id="body-settings-scroll">
+        <label class="body-search">天体を検索<input type="search" id="body-search" role="combobox" aria-autocomplete="list" aria-controls="body-search-suggestions" aria-expanded="false" placeholder="天体名・原名・番号・カテゴリ名" autocomplete="off"></label>
+        <ul id="body-search-suggestions" class="body-suggestions" role="listbox" aria-label="検索候補" hidden></ul>
+        <label class="body-category">カテゴリ<select id="body-category"><option value="">すべてのカテゴリ</option></select></label>
+        <p id="body-setting-count" class="hint" aria-live="polite"></p>
+        <details id="body-selected"><summary>表示中の項目</summary><div id="body-selected-list"></div></details>
+        <div id="body-setting-list"></div>
+      </div>
+      <form method="dialog" class="export-actions"><button id="body-reset" type="button">初期値に戻す</button><button type="submit">閉じる</button></form>
+    </dialog>
+    <dialog id="preferences-dialog" aria-labelledby="preferences-title">
+      <h2 id="preferences-title">設定</h2>
+      <div id="preferences-scroll">
+        <label>設定項目
+          <select id="preferences-section">
+            <option value="appearance">チャート表示</option>
+            <option value="orbs">オーブ</option>
+            <option value="patterns">複合アスペクト</option>
+            <option value="data">データ管理</option>
+          </select>
+        </label>
+        <div id="preferences-panel"></div>
+        <p class="error" id="preferences-error" role="alert" hidden></p>
+      </div>
+      <div class="export-actions">
+        <button id="preferences-reset" type="button">初期値に戻す</button>
+        <button id="preferences-apply" type="button">閉じる</button>
+      </div>
+    </dialog>
+    <dialog id="export-dialog" aria-labelledby="export-title">
+      <h2 id="export-title">PNGを保存</h2>
+      <label class="export-format">保存形式
+        <select id="export-format">
+          <option value="x">X投稿用（3:4）</option>
+          <option value="full">全件保存用</option>
+        </select>
+      </label>
+      <fieldset id="export-choices"><legend>画像に含める天体</legend><div id="export-bodies"></div></fieldset>
+      <p id="export-summary" class="hint" aria-live="polite"></p>
+      <svg id="export-preview" width="560" height="560" viewBox="0 0 560 560" role="img" aria-label="保存するチャートのプレビュー"></svg>
+      <p id="export-progress" class="hint" role="status" hidden></p>
+      <div class="export-actions">
+        <form method="dialog"><button id="export-close" type="submit">閉じる</button></form>
+        <button id="export-download" type="button">ダウンロード</button>
+      </div>
+    </dialog>
+  </main>
+  <footer class="shell site-footer">
+    <a id="source-link" hidden>ソースコード</a>
+    <a href="./license.txt">AGPLライセンス</a>
+    <a href="./swiss-ephemeris-notice.txt">Swiss Ephemerisの著作権表示</a>
+  </footer>
+  <script>
+    if (location.protocol !== 'file:') {
+      document.getElementById('busy-retry').addEventListener('click', () => location.reload());
+      const showStartupError = () => {
+        const status = document.getElementById('status');
+        if (status.dataset.ready || status.textContent) return;
+        status.textContent = '起動エラー';
+        document.getElementById('busy-label').textContent = 'アプリ本体を読み込めませんでした。ローカルサーバーの起動を確認してください。';
+        document.getElementById('busy-spinner').hidden = true;
+        document.getElementById('busy-retry').hidden = false;
+      };
+      window.addEventListener('error', event => {
+        if (event.target instanceof HTMLScriptElement && event.target.type === 'module') showStartupError();
+      }, true);
+      setTimeout(showStartupError, 20000);
+    }
+  </script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
