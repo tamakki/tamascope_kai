@@ -84,7 +84,7 @@ try {
   assert.deepEqual(await dateInputs.evaluateAll(nodes => nodes.map(node => node.value)), ['2000', '01', '01', '21', '00']);
   assert.deepEqual(await dateInputs.evaluateAll(nodes => nodes.map(node => node.maxLength)), [4, 2, 2, 2, 2]);
   assert(await dateInputs.evaluateAll(nodes => nodes.every(node => node.inputMode === 'numeric')));
-  assert.equal(await page.evaluate(() => document.activeElement.name), 'offset');
+  assert.equal(await page.evaluate(() => document.activeElement.name), 'minute');
   const prefecture = page.locator('#prefecture');
   const coordinateInputs = page.locator('.coordinates input');
   const coordinateValues = () => coordinateInputs.evaluateAll(inputs => inputs.map(input => input.value));

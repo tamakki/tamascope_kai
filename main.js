@@ -340,7 +340,7 @@ exportDownload.addEventListener('click', async () => {
   }
 });
 
-const dateFields = ['year', 'month', 'day', 'hour', 'minute', 'offset'];
+const dateFields = ['year', 'month', 'day', 'hour', 'minute'];
 for (const [index, name] of dateFields.slice(0, -1).entries()) {
   const input = form.elements[name];
   const advance = event => {
