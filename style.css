@@ -108,7 +108,8 @@ pre { max-width: 100%; overflow: auto; margin: 6px 0 0; font-size: .75rem; }
   .results { display: contents; }
   .region.chart-settings, .region.chart-display { border: 1px solid var(--edge); border-radius: 16px; background: var(--surface); }
   .region.chart-settings { padding: 6px 12px 12px; }
-  .region.chart-display { --wheel-height: max(0px, calc(50dvh - 46px)); position: sticky; top: 0; z-index: 5; padding: 4px 8px; }
+  /* Keep the chart stable as browser controls appear or disappear during scrolling. */
+  .region.chart-display { --wheel-height: max(0px, calc(50svh - 46px)); position: sticky; top: 0; z-index: 5; padding: 4px 8px; }
   .chart-display[open] > summary { margin-bottom: 4px; }
   .chart-display .wheel-wrap { width: min(100%, var(--wheel-height), 650px); }
   .chart-display .wheel-wrap.expanded { width: 100%; max-height: var(--wheel-height); }
@@ -190,7 +191,7 @@ dialog::backdrop { background: #14243b55; }
   .input-fields .coordinates { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .input-fields .house-field { max-width: 16rem; }
   .input-fields .primary { width: min(100%, 12rem); margin-top: 0; justify-self: end; align-self: end; }
-  .region.chart-display { --wheel-height: min(400px, calc(38dvh - 46px)); }
+  .region.chart-display { --wheel-height: min(400px, calc(38svh - 46px)); }
   #wheel-wrap .wheel { touch-action: pan-x pan-y; }
   #wheel-wrap.pinch-zoomed { max-height: var(--wheel-height); overflow: auto; overscroll-behavior: contain; }
   #wheel-wrap.pinch-zoomed .wheel { width: var(--pinch-width); }

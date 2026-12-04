@@ -183,6 +183,7 @@ try {
     top: node.getBoundingClientRect().top, height: node.getBoundingClientRect().height, viewport: innerHeight,
   }));
   assert(Math.abs(chartBounds.top) < 1 && chartBounds.height <= chartBounds.viewport / 2, JSON.stringify(chartBounds));
+  assert.match(await chartRegion.evaluate(node => getComputedStyle(node).getPropertyValue('--wheel-height')), /50svh/);
   for (const region of await page.locator('.workspace .region:visible').all()) {
     const summary = region.locator(':scope > summary');
     assert.equal(await summary.evaluate(node => getComputedStyle(node).whiteSpace), 'nowrap');
@@ -290,6 +291,7 @@ try {
     assert.equal(await page.locator('#positions table').evaluate(node => getComputedStyle(node).display), 'table');
     if (viewport.width === 820) {
       assert(tabletChart.height <= viewport.height * .38);
+      assert.match(await chartRegion.evaluate(node => getComputedStyle(node).getPropertyValue('--wheel-height')), /38svh/);
       const columns = await page.locator('.input-fields > fieldset').evaluateAll(nodes =>
         nodes.map(node => node.getBoundingClientRect().left));
       assert(columns[1] > columns[0]);
@@ -306,6 +308,7 @@ try {
         node.scrollWidth > node.clientWidth && node.scrollHeight > node.clientHeight && node.scrollLeft > 0));
       const beforeSwipe = await wheel.evaluate(node => node.scrollLeft);
       const wheelBounds = await wheel.boundingBox();
+      const widthBeforeSwipe = await page.locator('#chart').evaluate(node => node.getBoundingClientRect().width);
       const touchSession = await context.newCDPSession(page);
       const y = wheelBounds.y + wheelBounds.height / 2;
       const x = wheelBounds.x + wheelBounds.width / 2;
@@ -316,6 +319,8 @@ try {
       await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await touchSession.detach();
       await page.waitForFunction(left => document.querySelector('#wheel-wrap').scrollLeft > left + 10, beforeSwipe);
+      assert.equal(await page.locator('#chart').evaluate(node => node.getBoundingClientRect().width), widthBeforeSwipe);
+      assert.equal((await wheel.boundingBox()).height, wheelBounds.height);
       await page.locator('#expand-chart').click();
       assert.equal(await wheel.evaluate(node => node.classList.contains('pinch-zoomed')), false);
     }
