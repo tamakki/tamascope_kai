@@ -204,6 +204,7 @@ dialog::backdrop { background: #14243b55; }
 #export-bodies { display: flex; flex-wrap: wrap; gap: 4px 12px; max-height: 120px; overflow: auto; }
 #export-preview { display: block; width: min(100%, 260px); height: auto; margin: 6px auto; }
 .export-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+#export-dialog .export-actions { flex-wrap: wrap; }
 .export-actions #export-download { background: var(--solid); color: #fff; border-color: var(--accent); }
 .export-actions button:disabled { opacity: .5; cursor: default; }
 #body-settings { padding: 6px 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--button); color: var(--accent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }

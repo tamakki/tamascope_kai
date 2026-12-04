@@ -722,6 +722,22 @@ try {
   assert.equal(full.png.readUInt32BE(16), 1200);
   assert.notEqual(full.png.readUInt32BE(20), 1600);
   if (process.env.TAMASCOPE_FULL_PNG) await full.download.saveAs(process.env.TAMASCOPE_FULL_PNG);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: ({ files }) => files[0]?.type === 'image/png' });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async ({ files: [file] }) => {
+      const activated = navigator.userActivation.isActive;
+      const header = [...new Uint8Array(await file.slice(0, 8).arrayBuffer())];
+      window.sharedPng = { activated, header, name: file.name };
+    } });
+  });
+  await page.locator('#save-image').click();
+  await page.getByRole('button', { name: '共有用の画像を作成' }).click();
+  await page.getByRole('button', { name: '画像を共有', exact: true }).tap();
+  await page.waitForFunction(() => Boolean(window.sharedPng));
+  assert.deepEqual(await page.evaluate(() => window.sharedPng), {
+    activated: true, header: [137, 80, 78, 71, 13, 10, 26, 10], name: 'tamascope-x.png',
+  });
+  await page.locator('#export-close').click();
   assert(offlineResponses.some(response => response.url().endsWith(".wasm") && response.fromServiceWorker()));
   assert(offlineResponses.some(response => response.url().includes("se00433s-") && response.fromServiceWorker()));
   assert.deepEqual(errors, []);

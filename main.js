@@ -257,7 +257,18 @@ function defaultImageNames() {
   return names;
 }
 
+const exportShare = document.querySelector('#export-share');
+let preparedPng;
+
+function canSharePng(file) {
+  return typeof navigator.share === 'function' &&
+    navigator.canShare?.({ files: [file] }) === true;
+}
+
 function updateExportPreview() {
+  preparedPng = undefined;
+  exportShare.textContent = '共有用の画像を作成';
+  exportShare.hidden = !canSharePng(new File([], 'chart.png', { type: 'image/png' }));
   const full = exportFormat.value === 'full';
   exportChoices.hidden = full;
   exportProgress.hidden = true;
@@ -270,6 +281,7 @@ function updateExportPreview() {
     : `${count} · ${imageData.rows.length === 0 ? '天体を1つ以上選んでください。' :
       full ? '1枚に保存できる画像サイズを超えています。' : '画像に収まるよう、天体を減らしてください。'}`;
   exportDownload.disabled = !plan.fits;
+  exportShare.disabled = !plan.fits;
   const positions = full ? model.positions : Object.fromEntries(
     Object.entries(model.positions).filter(([name]) => names.has(name)));
   const pattern = imageData.patterns.find(item => item.id === selectedPattern?.id) ?? null;
@@ -307,9 +319,10 @@ exportDialog.addEventListener('cancel', event => {
   if (exportClose.disabled) event.preventDefault();
 });
 
-exportDownload.addEventListener('click', async () => {
+async function preparePng() {
   const format = exportFormat.value;
   exportDownload.disabled = true;
+  exportShare.disabled = true;
   exportFormat.disabled = true;
   exportChoices.disabled = true;
   exportClose.disabled = true;
@@ -319,24 +332,54 @@ exportDownload.addEventListener('click', async () => {
     const blob = await makeShareImage(exportPreview, imageData, patternOptions(), {
       format, total: data.rows.length, theme: preferences.theme,
     });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `tamascope-${format}.png`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    exportMessage.textContent = 'PNGを作成しました';
-    exportMessage.hidden = false;
-    exportDialog.close();
+    preparedPng = new File([blob], `tamascope-${format}.png`, { type: 'image/png' });
+    return preparedPng;
   } catch (error) {
     exportProgress.textContent = error.message;
   } finally {
     exportDownload.disabled = false;
+    exportShare.disabled = false;
     exportFormat.disabled = false;
     exportChoices.disabled = false;
     exportClose.disabled = false;
+  }
+}
+
+exportDownload.addEventListener('click', async () => {
+  const file = preparedPng ?? await preparePng();
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  exportMessage.textContent = 'PNGを作成しました';
+  exportMessage.hidden = false;
+  exportDialog.close();
+});
+
+exportShare.addEventListener('click', async () => {
+  if (!preparedPng) {
+    const file = await preparePng();
+    if (!file) return;
+    if (!canSharePng(file)) {
+      exportProgress.textContent = 'この画像は共有できません。ダウンロードをお使いください。';
+      exportShare.disabled = true;
+      return;
+    }
+    exportShare.textContent = '画像を共有';
+    exportProgress.textContent = 'iPhoneでは「画像を共有」から「画像を保存」を選ぶと、写真アプリに保存できます。';
+    return;
+  }
+  try {
+    await navigator.share({ files: [preparedPng] });
+  } catch (error) {
+    if (error.name === 'AbortError' || !exportDialog.open) return;
+    exportProgress.hidden = false;
+    exportProgress.textContent = '共有を開けませんでした。もう一度試すか、ダウンロードをお使いください。';
   }
 });
 
