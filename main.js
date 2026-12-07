@@ -27,6 +27,7 @@ const chart = document.querySelector('#chart');
 const chartContext = document.querySelector('#chart-context');
 const chartOverflow = document.querySelector('#chart-overflow');
 const chartControls = document.querySelector('#chart-controls');
+const chartMode = document.querySelector('#chart-mode');
 const symbolZoom = document.querySelector('#symbol-zoom');
 const zoomValue = document.querySelector('#symbol-zoom-value');
 const expandChart = document.querySelector('#expand-chart');
@@ -107,6 +108,7 @@ tapData.value = ['none', 'name', 'detail'].includes(stored('tap-data')) ? stored
 highlight.checked = stored('highlight') !== 'false';
 for (const filter of filters) filter.checked = stored(filter.name) !== 'false';
 symbolZoom.value = stored('symbol-zoom') ?? 100;
+chartMode.value = stored('chart-mode') === 'degrees' ? 'degrees' : 'standard';
 const patternOptions = () => ({ show: preferences.showPatterns, types: new Set(preferences.patternTypes) });
 
 function renderTables() {
@@ -122,7 +124,7 @@ function renderTables() {
 function chartOptions(pattern = selectedPattern, expanded = expandedChart) {
   const options = Object.fromEntries(filters.map(filter => [filter.name, filter.checked]));
   return { ...options, ...preferences, highlight: highlight.checked, rulerSelection: selectionSource === 'ruler',
-    pattern, expanded, zoom: Number(symbolZoom.value) };
+    pattern, expanded, mode: chartMode.value, zoom: Number(symbolZoom.value) };
 }
 
 function rerender() {
@@ -188,6 +190,7 @@ chart.addEventListener('click', () => {
 for (const filter of filters) filter.addEventListener('change', () => { save(filter.name, filter.checked); rerender(); });
 tapData.addEventListener('change', () => { save('tap-data', tapData.value); rerender(); });
 highlight.addEventListener('change', () => { save('highlight', highlight.checked); rerender(); });
+chartMode.addEventListener('change', () => { save('chart-mode', chartMode.value); rerender(); });
 symbolZoom.addEventListener('input', () => rerender());
 symbolZoom.addEventListener('change', () => save('symbol-zoom', symbolZoom.value));
 

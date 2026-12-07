@@ -697,7 +697,20 @@ try {
     }
     return { background: Array.from(pixels.slice(0, 4)), darkWheel, lightTableInk };
   }, png.toString('base64'));
+  const chartMode = page.locator('#chart-mode');
+  const degreeWheel = page.locator('#chart');
+  const bodyCount = await degreeWheel.locator('[data-body]').count();
+  await chartMode.selectOption('degrees');
+  assert.equal(await degreeWheel.locator('[data-body-longitude]').count(), bodyCount);
+  assert.equal(await degreeWheel.locator('[data-cusp-longitude]').count(), 12);
+  assert(await degreeWheel.locator('[data-body-leader]').count() > 0);
+  const radii = await degreeWheel.locator('[data-body]').evaluateAll(nodes =>
+    nodes.map(node => Math.hypot(Number(node.dataset.x) - 280, Number(node.dataset.y) - 280)));
+  assert(Math.max(...radii) - Math.min(...radii) < .0001);
   await page.locator('#save-image').click();
+  assert.equal(await page.locator('#export-preview [data-cusp-longitude]').count(), 12);
+  const previewLongitudes = page.locator('#export-preview [data-body-longitude]');
+  const previewCount = await previewLongitudes.count();
   const checked = page.locator('#export-bodies input:checked');
   const initialCount = await checked.count();
   assert(initialCount >= 10 && initialCount <= 13);
@@ -706,12 +719,15 @@ try {
   await checked.last().uncheck();
   assert.match(await page.locator('#export-summary').textContent(), new RegExp(`表示 ${initialCount - 1}／13天体`));
   assert.equal(await page.locator(`#export-preview [data-body="${excluded}"]`).count(), 0);
+  assert.equal(await previewLongitudes.count(), previewCount - 1);
   assert.equal(await page.locator(`#chart [data-body="${excluded}"]`).count(), 1);
   const { download, png } = await savePng('x');
   assert.deepEqual((await pngTheme(png)).background, [255, 255, 255, 255]);
   assert(png.length <= 5_000_000);
   assert.equal(png.readUInt32BE(16) * 4, png.readUInt32BE(20) * 3);
   if (process.env.TAMASCOPE_PNG) await download.saveAs(process.env.TAMASCOPE_PNG);
+  await chartMode.selectOption('standard');
+  assert.equal(await degreeWheel.locator('[data-body-longitude], [data-cusp-longitude]').count(), 0);
   await page.locator('#save-image').click();
   await page.locator('#export-bodies input[value="Eros"]').uncheck();
   await page.locator('#export-format').selectOption('full');

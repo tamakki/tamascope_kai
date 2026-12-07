@@ -244,6 +244,7 @@ dialog::backdrop { background: #14243b55; }
 .data-row small { display: block; color: var(--muted); }
 .chart-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; }
 .chart-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.chart-controls select { width: auto; min-height: 34px; margin-top: 0; font-size: .86rem; }
 .chart-controls input[type=range] { width: 110px; min-height: 28px; padding: 0; accent-color: var(--accent); }
 .wheel-wrap.expanded { overflow: auto; max-height: 70dvh; border: 1px solid var(--edge); }
 .wheel-wrap.expanded .wheel { width: var(--expanded-wheel-width); max-width: none; overflow: hidden; }

@@ -134,6 +134,16 @@ function bindBodySelection(node, name, onSelect) {
   });
 }
 
+function longitudeLabel(longitude, fill, attributes, direction = 1) {
+  const { index, position, sign } = zodiacPosition(longitude);
+  const [degree, minute] = position.split('°');
+  const group = svg('g', { color: fill, 'font-family': 'Arial, sans-serif', 'aria-label': `${sign} ${position}`, ...attributes });
+  group.append(label(`${degree}°`, [-19 * direction, 0], { fill, 'font-size': 12 }),
+    symbol(zodiac[index], -7, -7, 14),
+    label(minute.padStart(3, '0'), [19 * direction, 0], { fill, 'font-size': 12 }));
+  return group;
+}
+
 function renderFrame(root, origin, houses, layout, options, system, selected, onSelect, colors) {
   const { aspectRadius, outerRadius, innerRadius } = layout;
   root.append(svg('circle', { cx: center, cy: center, r: outerRadius, fill: colors.background }));
@@ -182,6 +192,7 @@ function renderFrame(root, origin, houses, layout, options, system, selected, on
       }));
   }
   const direction = cuspDirection(houses.cusps);
+  const cuspLabels = [];
   for (const [index, longitude] of houses.cusps.entries()) {
     const next = houses.cusps[(index + 1) % 12];
     root.append(line(point(longitude, aspectRadius, origin), point(longitude, innerRadius, origin), {
@@ -190,7 +201,22 @@ function renderFrame(root, origin, houses, layout, options, system, selected, on
     const midpoint = longitude + direction * normalize(direction * (next - longitude)) / 2;
     root.append(label(index + 1, point(midpoint, aspectRadius + 13, origin),
       { 'data-house-number': '', fill: colors.note, 'font-size': 13 }));
+    if (options.mode === 'degrees') {
+      let radius = outerRadius + 34;
+      let position = point(longitude, radius, origin);
+      while (cuspLabels.some(([x, y]) => Math.abs(x - position[0]) < 54 && Math.abs(y - position[1]) < 15)) {
+        radius += 16;
+        position = point(longitude, radius, origin);
+      }
+      cuspLabels.push(position);
+      root.append(line(point(longitude, outerRadius, origin), point(longitude, outerRadius + 5, origin),
+        { stroke: colors.cusp, 'stroke-width': 1.25 }));
+      root.append(longitudeLabel(longitude, colors.note, {
+        transform: `translate(${position.join(' ')})`, 'data-cusp-longitude': index + 1,
+      }));
+    }
   }
+  return cuspLabels;
 }
 
 function placeBodies(bodies, origin, firstRadius, lastRadius, sizeFor, axes) {
@@ -211,11 +237,74 @@ function placeBodies(bodies, origin, firstRadius, lastRadius, sizeFor, axes) {
   return { placed, omitted };
 }
 
+function placeOnCircle(bodies, origin, radius, spacing) {
+  if (!bodies.length) return [];
+  const ordered = bodies.map(body => ({ ...body, angle: normalize(body.longitude) }))
+    .sort((a, b) => a.angle - b.angle);
+  let cut = 0;
+  let largestGap = 0;
+  for (const [index, body] of ordered.entries()) {
+    const next = ordered[(index + 1) % ordered.length].angle + (index === ordered.length - 1 ? 360 : 0);
+    if (next - body.angle <= largestGap) continue;
+    largestGap = next - body.angle;
+    cut = (index + 1) % ordered.length;
+  }
+  const start = ordered[cut].angle - largestGap / 2;
+  const rotated = [...ordered.slice(cut), ...ordered.slice(0, cut)];
+  // Fit the angular offsets of neighboring bodies together when their minimum gaps conflict.
+  const groups = [];
+  for (const [index, body] of rotated.entries()) {
+    groups.push({ count: 1, total: start + normalize(body.angle - start) - index * spacing });
+    while (groups.length > 1) {
+      const last = groups.at(-1);
+      const previous = groups.at(-2);
+      if (previous.total / previous.count <= last.total / last.count) break;
+      previous.count += last.count;
+      previous.total += last.total;
+      groups.pop();
+    }
+  }
+  const minimum = start + spacing / 2;
+  const maximum = minimum + 360 - rotated.length * spacing;
+  let index = 0;
+  return groups.flatMap(({ total, count }) => {
+    const offset = Math.min(maximum, Math.max(minimum, total / count));
+    return Array.from({ length: count }, () => {
+      const displayLongitude = offset + index * spacing;
+      const [x, y] = point(displayLongitude, radius, origin);
+      return { ...rotated[index++], displayLongitude, x, y, radius };
+    });
+  });
+}
+
+function degreeLayout(bodies, origin, options, scale) {
+  const sized = bodies.map(body => ({ ...body, size: Math.max(12, (axisIds.has(body.name) ? 22 : 30) * scale(body)) }));
+  const largest = Math.max(30, ...sized.map(body => body.size));
+  let innerRadius = options.expanded ? zodiacInner + 90 : zodiacInner;
+  let radius, spacing, capacity;
+  do {
+    radius = innerRadius - largest / 2 - 14;
+    spacing = Math.max(2 * Math.asin((largest + 2) / (2 * radius)),
+      2 * Math.asin(12 / (radius - largest / 2 - 52))) * 180 / Math.PI;
+    capacity = Math.floor(360 / spacing);
+    if (!options.expanded || capacity >= sized.length || innerRadius >= 8000) break;
+    innerRadius += 100;
+  } while (true);
+  const outerRadius = innerRadius + chartEdge - zodiacInner;
+  return {
+    placed: placeOnCircle(sized.slice(0, capacity), origin, radius, spacing),
+    omitted: sized.slice(capacity),
+    aspectRadius: Math.min(97, radius - largest / 2 - 92),
+    innerRadius, outerRadius, viewRadius: outerRadius + 62,
+  };
+}
+
 export function chartLayout(bodies, origin, options = {}) {
   const planets = bodies.filter(body => !axisIds.has(body.name));
   const points = bodies.filter(body => axisIds.has(body.name));
   const zoom = (options.zoom ?? 100) / 100;
   const scale = body => zoom * (options.appearance?.[body.name]?.size ?? 100) / 100;
+  if (options.mode === 'degrees') return degreeLayout([...points, ...planets], origin, options, scale);
   const placePlanets = (innerRadius, firstRadius, sizeFor) => {
     const axes = points.map(body => {
       const size = 22 * scale(body);
@@ -248,11 +337,13 @@ export function chartLayout(bodies, origin, options = {}) {
   return { ...best, viewRadius: outerRadius + 47, innerRadius, outerRadius };
 }
 
-function drawSeparationLabels(root, bodies, separations, colors) {
-  for (const { name, x, y } of bodies) {
+function drawSeparationLabels(root, bodies, separations, colors, origin) {
+  for (const { name, x, y, size, radius, displayLongitude } of bodies) {
     const separation = separations.get(name);
     if (separation === undefined) continue;
-    root.append(label(`${Number(separation.toFixed(1))}°`, [x, y + 23], {
+    const position = displayLongitude === undefined ? [x, y + 23] :
+      point(displayLongitude, radius - size / 2 - 80, origin);
+    root.append(label(`${Number(separation.toFixed(1))}°`, position, {
       'data-separation': '', 'data-for': name, 'pointer-events': 'none',
       'font-size': 12, fill: colors.selected, stroke: colors.background, 'stroke-width': 3, 'paint-order': 'stroke',
     }));
@@ -271,8 +362,10 @@ export function renderChart(root, model, options, selected, onSelect) {
   const layout = chartLayout(bodies, origin, options);
   const { placed, omitted, aspectRadius, viewRadius } = layout;
   const colors = chartColors[options.theme === 'dark' ? 'dark' : 'light'];
-  root.setAttribute('viewBox', `${center - viewRadius} ${center - viewRadius} ${viewRadius * 2} ${viewRadius * 2}`);
-  renderFrame(root, origin, houses, layout, options, model?.system, selected, onSelect, colors);
+  const cuspLabels = renderFrame(root, origin, houses, layout, options, model?.system, selected, onSelect, colors) ?? [];
+  const extent = Math.max(viewRadius, ...cuspLabels.map(([x, y]) =>
+    Math.max(Math.abs(x - center) + 32, Math.abs(y - center) + 10)));
+  root.setAttribute('viewBox', `${center - extent} ${center - extent} ${extent * 2} ${extent * 2}`);
   if (!model) {
     root.append(label('日時と地点を入力してください', [center, center], { 'font-size': 15, fill: colors.note }));
     return [];
@@ -306,7 +399,9 @@ export function renderChart(root, model, options, selected, onSelect) {
     }));
   }
 
-  for (const { name, x, y, size } of placed) {
+  const leaders = svg('g', { 'pointer-events': 'none' });
+  if (options.mode === 'degrees') root.append(leaders);
+  for (const { name, x, y, size, longitude, displayLongitude, radius } of placed) {
     const isSelected = name === selected;
     const visible = pattern ? pattern.bodies.includes(name) :
       isSelected || (!rulerSelection && (!active || separations.has(name)));
@@ -317,6 +412,24 @@ export function renderChart(root, model, options, selected, onSelect) {
     });
     const isAxis = axisIds.has(name);
     const iconSize = isAxis ? size : size * .6;
+    if (displayLongitude !== undefined) {
+      const stroke = isSelected ? colors.selected : colors.cusp;
+      const anchor = point(longitude, layout.innerRadius, origin);
+      if (Math.min(normalize(displayLongitude - longitude), normalize(longitude - displayLongitude)) > .001) {
+        const fraction = size / 2 / Math.hypot(anchor[0] - x, anchor[1] - y);
+        const edge = [x + (anchor[0] - x) * fraction, y + (anchor[1] - y) * fraction];
+        leaders.append(line(anchor, edge, {
+          'data-body-leader': name, stroke, 'stroke-width': 1, opacity: visible ? .8 : .25,
+        }));
+      }
+      const position = point(displayLongitude, radius - size / 2 - 33, origin);
+      const inward = normalize(origin - displayLongitude + 180) - 180;
+      const direction = Math.abs(inward) > 90 ? -1 : 1;
+      const rotation = direction === 1 ? inward : inward + 180;
+      node.append(longitudeLabel(longitude, isSelected ? colors.selected : colors.body, {
+        transform: `translate(${position.join(' ')}) rotate(${rotation})`, 'data-body-longitude': name,
+      }, direction));
+    }
     if (isAxis) {
       node.append(svg('rect', { x: x - size / 2, y: y - size / 2, width: size, height: size, fill: 'transparent', 'data-axis-hit': '' }));
     } else {
@@ -327,7 +440,7 @@ export function renderChart(root, model, options, selected, onSelect) {
     root.append(node);
     if (focused === name) node.focus({ preventScroll: true });
   }
-  drawSeparationLabels(root, placed, separations, colors);
+  drawSeparationLabels(root, placed, separations, colors, origin);
   if (focusedRuler) root.querySelector(`[data-ruler-for="${focusedRuler}"]`)?.focus({ preventScroll: true });
   return omitted.map(body => body.name);
 }
