@@ -51,7 +51,8 @@ export async function createEphemeris(files, readFile) {
       const address = position(jd, body);
       if (!address) throw new Error(readError() || 'Swiss Ephemeris形式の天体暦を使用できません');
       const offset = address / 8;
-      return { longitude: wasm.HEAPF64[offset], retrograde: wasm.HEAPF64[offset + 3] < 0 };
+      const longitudeSpeed = wasm.HEAPF64[offset + 3];
+      return { longitude: wasm.HEAPF64[offset], longitudeSpeed, retrograde: longitudeSpeed < 0 };
     },
     houses(jd, latitude, longitude, system) {
       const address = houses(jd, latitude, longitude, system.charCodeAt(0));

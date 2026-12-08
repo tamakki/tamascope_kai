@@ -121,7 +121,7 @@ function drawPositionRows(ctx, rows, icons, start, { ink, muted, edge }) {
     ctx.drawImage(icons[row.name], 45, y + 7, 21, 21);
     text(ctx, planetNames[row.name], 78, y + 23, 18, ink, 700);
     text(ctx, `${row.sign} ${row.position}`, 168, y + 23, size, ink);
-    text(ctx, `第${row.house}室${row.retrograde ? '・逆行' : ''}`, 300, y + 23, size, muted);
+    text(ctx, `第${row.house}室${row.motion ? `・${row.motion}` : ''}`, 300, y + 23, size, muted);
     text(ctx, row.sabianDegree, 420, y + 23, size, muted);
     lines.forEach((line, index) => text(ctx, line, 550, y + 23 + index * 22, size, ink));
     y += rowHeight;

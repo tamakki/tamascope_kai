@@ -103,6 +103,22 @@ try {
   assert.equal(initial.version, '2.10.04');
   assert.equal(Object.keys(initial.positions).length, 10);
   assert.equal(initial.system, 'P');
+  const motionCell = name => page.locator('#positions tbody tr')
+    .filter({ has: page.getByRole('cell', { name, exact: true }) }).locator('td').nth(5);
+  for (const [day, hour, retrograde, label] of [
+    ['1', '12', false, ''],
+    ['10', '12', false, '留'],
+    ['11', '08', true, '留'],
+    ['20', '12', true, '逆行'],
+  ]) {
+    await enter({ ...fixture, year: '2027', day, hour });
+    const chart = await readCalculation();
+    assert.equal(chart.retrogrades.Mars, retrograde);
+    assert.equal(await motionCell('火星').textContent(), label);
+    assert.equal(await motionCell('太陽').textContent(), '');
+    assert.equal(await motionCell('月').textContent(), '');
+  }
+  await enter();
   await enter({ year: '0001' });
   assert.equal((await readCalculation()).input.year, 1);
   await enter({ year: '9999' });

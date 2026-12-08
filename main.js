@@ -600,6 +600,7 @@ async function start() {
       const houses = calculateHouse(jd, input, sun.longitude, system);
       const positions = {};
       const retrogrades = {};
+      const longitudeSpeeds = {};
       const errors = [];
       const candidates = [...bodiesById.values()].filter(body => enabledBodies.has(body.id));
       const axisIds = axes.filter(axis => enabledBodies.has(axis.id)).map(axis => axis.id);
@@ -640,12 +641,13 @@ async function start() {
           }
           positions[body.id] = value.longitude;
           retrogrades[body.id] = value.retrograde ?? false;
+          if (majorIds.has(body.id)) longitudeSpeeds[body.id] = value.longitudeSpeed;
         } catch (error) {
           if (majorIds.has(body.id)) throw error;
           errors.push(`${body.name}：${error.message}`);
         }
       }
-      setModel({ version: swe.version, input, jd, utcYear, positions, retrogrades, axisIds, system, houses: { [system]: houses } });
+      setModel({ version: swe.version, input, jd, utcYear, positions, retrogrades, longitudeSpeeds, axisIds, system, houses: { [system]: houses } });
       if (errors.length) {
         errorBox.textContent = errors.join(' ');
         errorBox.hidden = false;

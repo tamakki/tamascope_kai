@@ -14,6 +14,18 @@ export const patternNames = shapes.map(([name]) => name);
 const key = (a, b, angle) => `${[a, b].sort().join('/')}/${angle}`;
 const axes = ['ASC', 'MC', 'DSC', 'IC'];
 
+// Astrodienst's stationary-phase limits in arcseconds per day.
+const stationLimits = new Map([
+  ['Mercury', 300], ['Venus', 180], ['Mars', 90], ['Jupiter', 60],
+  ['Saturn', 60], ['Uranus', 20], ['Neptune', 10], ['Pluto', 10],
+]);
+
+function motionLabel(model, name) {
+  const stationLimit = stationLimits.get(name);
+  if (stationLimit !== undefined && Math.abs(model.longitudeSpeeds?.[name]) <= stationLimit / 3600) return '留';
+  return model.retrogrades?.[name] ? '逆行' : '';
+}
+
 export function findPatterns(bodies, aspects) {
   const adjacent = new Map(bodies.map(({ name }) => [name, new Map()]));
   for (const edge of aspects) {
@@ -54,7 +66,7 @@ export function findPatterns(bodies, aspects) {
 export function resultData(model, options = {}) {
   const bodies = chartBodies(model);
   const rows = bodies.filter(body => !axes.includes(body.name)).map(({ name }) =>
-    ({ name, retrograde: model.retrogrades?.[name] ?? false, ...bodyDetails(model, name) }));
+    ({ name, motion: motionLabel(model, name), ...bodyDetails(model, name) }));
   const aspects = getAspects(bodies, options.orbs);
   const pairs = new Map();
   for (const edge of aspects) {
@@ -114,7 +126,7 @@ function positionTable(data) {
   for (const row of data.rows) {
     const tr = body.insertRow();
     tr.insertCell().append(symbol(row.name, 0, 0, 19, data.appearance?.[row.name]?.color ?? data.symbolColor));
-    for (const value of [planetNames[row.name], row.sign, row.position, row.house, row.retrograde ? '逆行' : '', row.sabianDegree, row.sabianText]) {
+    for (const value of [planetNames[row.name], row.sign, row.position, row.house, row.motion, row.sabianDegree, row.sabianText]) {
       tr.insertCell().textContent = value;
     }
   }
