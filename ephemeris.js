@@ -1,6 +1,30 @@
 import createModule from './.build/browser/ephemeris.mjs';
 import wasmUrl from './.build/browser/ephemeris.wasm?url';
 
+// Astrodienst's stationary-phase limits in arcseconds per day.
+const stationLimits = new Map([
+  ['Mercury', 300], ['Venus', 180], ['Mars', 90], ['Jupiter', 60],
+  ['Saturn', 60], ['Uranus', 20], ['Neptune', 10], ['Pluto', 10],
+]);
+
+export function stationDirection(swe, jd, body, longitudeSpeed) {
+  const limit = stationLimits.get(body.id);
+  if (limit === undefined || !(Math.abs(longitudeSpeed) <= limit / 3600)) return undefined;
+
+  function sample(time) {
+    try {
+      return swe.position(time, body.code).longitudeSpeed;
+    } catch {
+      // Use the current speed if the sample crosses the available ephemeris range.
+      return longitudeSpeed;
+    }
+  }
+
+  const before = sample(jd - 0.25);
+  const after = sample(jd + 0.25);
+  return Math.sign(after - before);
+}
+
 function centeredCampanus(cusps, ascendant, midheaven) {
   const radians = Math.PI / 180;
   const east = ascendant * radians;

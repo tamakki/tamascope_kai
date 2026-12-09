@@ -14,15 +14,11 @@ export const patternNames = shapes.map(([name]) => name);
 const key = (a, b, angle) => `${[a, b].sort().join('/')}/${angle}`;
 const axes = ['ASC', 'MC', 'DSC', 'IC'];
 
-// Astrodienst's stationary-phase limits in arcseconds per day.
-const stationLimits = new Map([
-  ['Mercury', 300], ['Venus', 180], ['Mars', 90], ['Jupiter', 60],
-  ['Saturn', 60], ['Uranus', 20], ['Neptune', 10], ['Pluto', 10],
-]);
-
 function motionLabel(model, name) {
-  const stationLimit = stationLimits.get(name);
-  if (stationLimit !== undefined && Math.abs(model.longitudeSpeeds?.[name]) <= stationLimit / 3600) return '留';
+  const direction = model.stations?.[name];
+  if (direction === -1) return '留（逆行開始）';
+  if (direction === 1) return '留（逆行終了）';
+  if (direction === 0) return '留';
   return model.retrogrades?.[name] ? '逆行' : '';
 }
 

@@ -106,7 +106,7 @@ function drawMatrix(ctx, plan, x, y, colors) {
 function positionPlan(ctx, rows) {
   ctx.font = '400 17px system-ui, sans-serif';
   return rows.map(row => {
-    const lines = wrap(ctx, row.sabianText, 600);
+    const lines = wrap(ctx, row.sabianText, 580);
     return { row, lines, height: Math.max(35, lines.length * 22 + 10) };
   });
 }
@@ -122,8 +122,8 @@ function drawPositionRows(ctx, rows, icons, start, { ink, muted, edge }) {
     text(ctx, planetNames[row.name], 78, y + 23, 18, ink, 700);
     text(ctx, `${row.sign} ${row.position}`, 168, y + 23, size, ink);
     text(ctx, `第${row.house}室${row.motion ? `・${row.motion}` : ''}`, 300, y + 23, size, muted);
-    text(ctx, row.sabianDegree, 420, y + 23, size, muted);
-    lines.forEach((line, index) => text(ctx, line, 550, y + 23 + index * 22, size, ink));
+    text(ctx, row.sabianDegree, 515, y + 23, size, muted);
+    lines.forEach((line, index) => text(ctx, line, 570, y + 23 + index * 22, size, ink));
     y += rowHeight;
   }
   rule(ctx, 40, 1160, y, edge);

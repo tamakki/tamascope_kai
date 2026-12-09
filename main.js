@@ -1,5 +1,5 @@
 import './style.css';
-import { createEphemeris } from './ephemeris.js';
+import { createEphemeris, stationDirection } from './ephemeris.js';
 import { bodyDetails, houseNames, normalize, planetNames, renderChart, symbol } from './chart.js';
 import { renderResults, resultData, subsetResults } from './results.js';
 import { makeShareImage, shareImagePlan } from './share-image.js';
@@ -601,6 +601,7 @@ async function start() {
       const positions = {};
       const retrogrades = {};
       const longitudeSpeeds = {};
+      const stations = {};
       const errors = [];
       const candidates = [...bodiesById.values()].filter(body => enabledBodies.has(body.id));
       const axisIds = axes.filter(axis => enabledBodies.has(axis.id)).map(axis => axis.id);
@@ -641,13 +642,17 @@ async function start() {
           }
           positions[body.id] = value.longitude;
           retrogrades[body.id] = value.retrograde ?? false;
-          if (majorIds.has(body.id)) longitudeSpeeds[body.id] = value.longitudeSpeed;
+          if (majorIds.has(body.id)) {
+            longitudeSpeeds[body.id] = value.longitudeSpeed;
+            const direction = stationDirection(swe, jd, body, value.longitudeSpeed);
+            if (direction !== undefined) stations[body.id] = direction;
+          }
         } catch (error) {
           if (majorIds.has(body.id)) throw error;
           errors.push(`${body.name}：${error.message}`);
         }
       }
-      setModel({ version: swe.version, input, jd, utcYear, positions, retrogrades, longitudeSpeeds, axisIds, system, houses: { [system]: houses } });
+      setModel({ version: swe.version, input, jd, utcYear, positions, retrogrades, longitudeSpeeds, stations, axisIds, system, houses: { [system]: houses } });
       if (errors.length) {
         errorBox.textContent = errors.join(' ');
         errorBox.hidden = false;

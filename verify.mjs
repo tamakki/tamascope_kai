@@ -105,13 +105,15 @@ try {
   assert.equal(initial.system, 'P');
   const motionCell = name => page.locator('#positions tbody tr')
     .filter({ has: page.getByRole('cell', { name, exact: true }) }).locator('td').nth(5);
-  for (const [day, hour, retrograde, label] of [
-    ['1', '12', false, ''],
-    ['10', '12', false, '留'],
-    ['11', '08', true, '留'],
-    ['20', '12', true, '逆行'],
+  for (const [month, day, hour, retrograde, label] of [
+    ['1', '1', '12', false, ''],
+    ['1', '10', '12', false, '留（逆行開始）'],
+    ['1', '11', '08', true, '留（逆行開始）'],
+    ['1', '20', '12', true, '逆行'],
+    ['4', '1', '12', true, '留（逆行終了）'],
+    ['4', '2', '08', false, '留（逆行終了）'],
   ]) {
-    await enter({ ...fixture, year: '2027', day, hour });
+    await enter({ ...fixture, year: '2027', month, day, hour });
     const chart = await readCalculation();
     assert.equal(chart.retrogrades.Mars, retrograde);
     assert.equal(await motionCell('火星').textContent(), label);
